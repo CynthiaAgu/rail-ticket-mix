@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: fct_ticket_type_quarterly
+    description: >
+      Business health by ticket type. One row per quarter and core franchised ticket type
+      (advance, anytime_or_peak, off_peak, season), from April 2010.
+    columns:
+      - name: quarter_start
+        description: "First day of the quarter."
+        tests: [not_null]
+      - name: fiscal_year
+        description: "Rail financial year, April to March, e.g. FY2025/26."
+      - name: ticket_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: [advance, anytime_or_peak, off_peak, season]
+      - name: journeys_m
+        description: "Passenger journeys, millions."
+      - name: revenue_gbp_m
+        description: "Passenger revenue, GBP millions, real terms (April to June 2026 prices)."
+      - name: revenue_per_journey_gbp
+        description: "Revenue per journey = revenue_gbp_m / journeys_m. Real terms, GBP."
+      - name: journey_share
+        description: "This ticket type's share of core franchised journeys in the quarter. Shares add up to 1."
+      - name: revenue_share
+        description: "This ticket type's share of core franchised revenue in the quarter."
+      - name: journeys_vs_2019
+        description: "Journeys as a share of the same calendar quarter in 2019. 1.00 = back to pre-pandemic level."
+    tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [quarter_start, ticket_type]
+
+  - name: fct_market_quarterly
+    description: "Market-level business health for the core franchised market, one row per quarter."
+    columns:
+      - name: quarter_start
+        tests: [unique, not_null]
+      - name: journeys_yoy
+        description: "Change in journeys against the same quarter a year earlier."
+      - name: revenue_yoy
+        description: "Change in real revenue against the same quarter a year earlier."
+      - name: journeys_vs_2019
+        description: "Journeys against the same calendar quarter in 2019."
+      - name: revenue_vs_2019
+        description: "Real revenue against the same calendar quarter in 2019."
+
+  - name: fct_revenue_per_journey_bridge
+    description: >
+      Splits the change in average revenue per journey between calendar 2019 and the latest
+      four quarters into a mix effect (moving between ticket types) and a rate effect
+      (each ticket type earning more or less per journey). Effects add up to the total change.
+    columns:
+      - name: ticket_type
+        tests: [unique, not_null]
+      - name: mix_effect_gbp
+        description: "(share_current - share_base) x rpj_base"
+      - name: rate_effect_gbp
+        description: "share_current x (rpj_current - rpj_base)"
+
+  - name: fct_operator_recovery
+    description: "Journeys by operator, latest four quarters against calendar 2019. Operators with a full 2019 only."
+    columns:
+      - name: operator
+        tests: [unique, not_null]

@@ -1,0 +1,16 @@
+name: rail_ticket_mix
+version: "1.0.0"
+config-version: 2
+profile: rail_ticket_mix
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+
+models:
+  rail_ticket_mix:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

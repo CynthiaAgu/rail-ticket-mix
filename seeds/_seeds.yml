@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: raw_journeys_by_ticket_type
+    description: "ORR Table 1222b. Passenger journeys by ticket type, Great Britain, quarterly, millions."
+    config:
+      column_types: {quarter_start: date}
+  - name: raw_revenue_by_ticket_type
+    description: "ORR Table 1212b. Passenger revenue by ticket type, Great Britain, quarterly, GBP millions in real terms (April to June 2026 prices)."
+    config:
+      column_types: {quarter_start: date}
+  - name: raw_journeys_by_operator
+    description: "ORR Table 1223b. Passenger journeys by train operator, Great Britain, quarterly, millions."
+    config:
+      column_types: {quarter_start: date}

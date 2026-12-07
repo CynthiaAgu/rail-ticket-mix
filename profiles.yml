@@ -1,0 +1,7 @@
+rail_ticket_mix:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: rail_ticket_mix.duckdb
+      threads: 1

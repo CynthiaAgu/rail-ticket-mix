@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rail Ticket Mix Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an analyst's market health report, read by country managers and finance
+   IDEA a rail operator's quarterly performance board: departures-board green, signal colours
+   PICTURE journeys vs real revenue against 2019, two lines that part company
+   COLOUR deep green #00463c head band, lime-white #e6f5c8, coral #ff6f59 for decline; white below
+   TYPE Inter Tight 700 + Inter
+   LAYOUT finding and figures across the top, wide chart beneath; then bridge, mix, operators, actions, method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#10201c,#e8efec);--mute:light-dark(#55665f,#9fb2aa);--rule:light-dark(#dbe3df,#24332e);--panel:light-dark(#f3f7f5,#15201c);--head:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--green:light-dark(#00795f,#4fd1a5);--accent:light-dark(#00463c,#8fe0c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--head);color:#fff}
+.top h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch;color:#fff}
+.lede{color:var(--lime);max-width:64ch;margin:14px 0 0;font-size:17px}
+.by{color:#b9d8cc;font-size:14px;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:rgba(255,255,255,.18);margin-top:28px;border:1px solid rgba(255,255,255,.18)}
+.kpi{background:var(--head);padding:14px 16px}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Inter Tight",sans-serif;color:#fff;white-space:nowrap}
+.kpi span{display:block;font-size:14px;color:#cfe6dc}
+.kpi .dn{color:#ffb3a6}.kpi .up{color:var(--lime)}
+.chartbox{background:#fff;color:#10201c;border-radius:6px;margin-top:24px;padding:16px 16px 8px}
+.chartbox h2{font-size:20px}.chartbox p{margin:4px 0 0;color:#55665f;font-size:14px}
+.chartbox svg text{fill:#55665f}
+#idx{min-height:320px}
+.tip{position:absolute;pointer-events:none;background:#10201c;color:#fff;font-size:13px;padding:6px 8px;border-radius:4px;white-space:nowrap;opacity:0}
+</style>
+<header class="band top" id="summary"><div class="wrap">
+  <h1>Rail journeys are back above 2019. The £1.7bn revenue gap is the lost season ticket.</h1>
+  <p class="lede">Great Britain's franchised rail market, latest four quarters (July 2025 to June 2026) against calendar 2019, in real terms. Ordinary tickets have recovered all their revenue; season tickets have lost almost two-thirds of theirs.</p>
+  <p class="by">Analysis by Cynthia Agu · Data: Office of Rail and Road, Tables 1212, 1222 and 1223, published 1 October 2026</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="chartbox">
+    <h2>Journeys recovered; real revenue did not follow</h2>
+    <p>Each quarter against the same quarter of 2019 (100 = 2019 level)</p>
+    <div class="fig" id="idx"><svg aria-label="Journeys and real revenue indexed to 2019"></svg><div class="tip"></div></div>
+  </div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+h2.sec{font-size:clamp(24px,2.6vw,32px);max-width:28ch}
+.note{color:var(--mute);font-size:14px}
+#bridge{min-height:300px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto}
+.pos{color:var(--green)}.neg{color:light-dark(#c8412d,#ff8f7d)}
+</style>
+<section class="band" id="driver"><div class="wrap two">
+  <div>
+    <h2 class="sec">Revenue per journey fell 14%: prices, not the ticket mix</h2>
+    <p>Average real revenue per journey fell from <b id="rb"></b> to <b id="rc"></b>. Splitting that change in two shows what drove it:</p>
+    <p><b>Mix effect, <span id="mx"></span>.</b> Travellers moved out of season tickets, which earn the least per journey, into ordinary tickets. On its own this would have raised revenue per journey.</p>
+    <p><b>Rate effect, <span id="rt"></span>.</b> Every ticket type now earns less per journey in real terms, with the steepest fall in advance tickets. Fare rises below inflation are a likely cause, and split ticketing (below) explains part of it.</p>
+    <p class="note">Mix effect = change in share of journeys × 2019 revenue per journey. Rate effect = today's share × change in revenue per journey. The two add up exactly to the total; a dbt test checks this.</p>
+  </div>
+  <div>
+    <div class="fig" id="bridge"><svg aria-label="Bridge of revenue per journey from 2019 to latest four quarters"></svg></div>
+    <div class="scroll"><table id="btab"><thead><tr><th>Ticket type</th><th>Share 2019</th><th>Share now</th><th>£/journey 2019</th><th>£/journey now</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<style>
+.mix{display:grid;gap:14px;margin-top:18px}
+.mrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center}
+.mrow .lab{font-weight:600}.mrow .val{text-align:right;white-space:nowrap;font-size:14px}
+.trk{position:relative;height:34px}
+.bar{position:absolute;left:0;height:14px;border-radius:2px}
+.bar.b{top:0;background:light-dark(#c6d3ce,#3a4a44)}.bar.c{top:18px;background:var(--accent)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr) 6em}.mrow .trk{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="mix" style="background:var(--panel)"><div class="wrap two">
+  <div>
+    <h2 class="sec">Season ticket revenue is down 64%; ordinary tickets have made it up</h2>
+    <p>Real revenue by ticket type, calendar 2019 against the latest four quarters. Advance and off-peak tickets now earn more than before the pandemic, and anytime tickets are 10% below. Season tickets, once a fifth of revenue, are now under a tenth.</p>
+    <p>For a retailer, this means growth is coming from the tickets people buy one trip at a time, through apps and websites, not from commuter season tickets.</p>
+    <div class="legend"><span><i style="background:light-dark(#c6d3ce,#3a4a44)"></i>2019</span><span><i style="background:var(--accent)"></i>Latest four quarters</span></div>
+  </div>
+  <div class="mix" id="mixrows"></div>
+</div></section>
+
+<style>
+.ops{display:grid;gap:4px;margin-top:8px}
+.orow{display:grid;grid-template-columns:13em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.orow .pct{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dv{position:relative;height:16px;border-left:0}
+.dv::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--rule)}
+.dv i{position:absolute;top:2px;height:12px;border-radius:2px}
+@media(max-width:560px){.orow{grid-template-columns:9em minmax(0,1fr) 3.6em}}
+</style>
+<section class="band" id="operators"><div class="wrap two">
+  <div>
+    <h2 class="sec">Long-distance routes grow; London commuter lines still lag</h2>
+    <p>Journeys by train operator, latest four quarters against 2019. Intercity operators on the East Coast and Midland main lines carry 18% to 50% more passengers. The big commuter operators south and east of London (Southeastern, South Western Railway, c2c and Thameslink) remain 11% to 22% below 2019.</p>
+    <p class="note">Elizabeth line (up from 55m to 258m journeys) is left out: it was a smaller TfL Rail service until the full line opened in May 2022, so its growth is a new railway, not recovery. Only operators that ran all of 2019 are shown.</p>
+  </div>
+  <div class="ops" id="oprows"></div>
+</div></section>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:20px}
+.act{border-top:3px solid var(--accent);padding-top:12px}.act h3{margin:0 0 6px;font:600 18px/1.25 "Inter Tight",sans-serif}
+.act p{margin:0;font-size:15px}
+</style>
+<section class="band" id="actions" style="background:var(--panel)"><div class="wrap">
+  <h2 class="sec">What a ticket retailer should do with this</h2>
+  <div class="acts">
+    <div class="act"><h3>Lead with intercity leisure</h3><p>The fastest growth is on long-distance routes and in advance and off-peak tickets, which travellers compare and book online. Put acquisition spend and route content behind these corridors.</p></div>
+    <div class="act"><h3>Win the hybrid commuter</h3><p>Lost season ticket revenue has not come back: many former commuters now buy single and return tickets a few days a week. Target frequent buyers on commuter routes with railcard, flexible season and repeat-booking prompts.</p></div>
+    <div class="act"><h3>Track yield, not just volume</h3><p>Journeys grew 2% while real revenue per journey fell 14%, and in the latest quarter real revenue fell year on year while journeys still grew. Report real revenue per journey and per passenger-kilometre next to volume.</p></div>
+  </div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.node{border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:8px 10px;font-size:14px}.node b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.arr{color:var(--mute)}
+code{font-size:13px;overflow-wrap:anywhere}
+</style>
+<section class="band" id="method"><div class="wrap two">
+  <div>
+    <h2 class="sec">How the numbers are built, and what to watch</h2>
+    <p>The data model is a dbt project on DuckDB. A Python script reads ORR's published spreadsheets into seed files; staging models unpivot them into one row per quarter and ticket type; mart models define each metric once. AI coding assistants helped write and review the code; every figure was checked against ORR's tables. 20 dbt tests check keys, accepted values, that ticket shares add to 100% and that the bridge reconciles.</p>
+    <div class="flow"><span class="node"><b>Source</b>ORR Excel tables</span><span class="arr">→</span><span class="node"><b>Python</b>extract_orr.py</span><span class="arr">→</span><span class="node"><b>dbt staging</b>3 models</span><span class="arr">→</span><span class="node"><b>dbt marts</b>4 models, 20 tests</span><span class="arr">→</span><span class="node"><b>This page</b></span></div>
+    <p class="note">Code: <span id="repo">GitHub link to follow</span></p>
+  </div>
+  <div>
+    <p><b>Split tickets inflate journey counts.</b> ORR counts each ticket as a journey, so a trip on two split tickets counts twice. ORR says around 5% of journeys in April 2023 to March 2024 used split tickets, and that recovery since the pandemic may be overstated. Revenue is not affected, so the revenue findings stand; journey-based figures are an upper bound.</p>
+    <p><b>Season ticket journeys are estimates.</b> ORR estimates journeys per season ticket, and changed its method during the pandemic (series breaks in April 2020 and April 2021). Season ticket revenue is measured directly, which is why this analysis leads with revenue.</p>
+    <p><b>Scope.</b> Core franchised ticket types only; open access operators and the 'Other' category, which includes refunds, are excluded. Revenue is at April to June 2026 prices. Journey figures from April 2020 onwards are provisional.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const D=__DATA__;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(x,d=0)=>{const r=Math.abs(x*100).toFixed(d);return (+r===0?'':x>0?'+':'−')+r+'%'};
+const gbp=x=>(x<0?'−':'')+'£'+Math.abs(x).toFixed(2);
+const bn=x=>'£'+(x/1000).toFixed(2)+'bn';
+const NAMES={advance:'Advance',anytime_or_peak:'Anytime or peak',off_peak:'Off-peak',season:'Season'};
+
+const B=D.bridge,M=D.mix;
+const rpjB=B.reduce((a,x)=>a+x.share_base*x.rpj_base,0),rpjC=B.reduce((a,x)=>a+x.share_current*x.rpj_current,0);
+const mixE=B.reduce((a,x)=>a+x.mix_effect_gbp,0),rateE=B.reduce((a,x)=>a+x.rate_effect_gbp,0);
+const jB=B.reduce((a,x)=>a+x.journeys_base_m,0),jC=B.reduce((a,x)=>a+x.journeys_current_m,0);
+const rev=(p,t)=>M.filter(x=>x.per===p&&(!t||x.ticket_type===t)).reduce((a,x)=>a+x.rev,0);
+const rB=rev('base'),rC=rev('current'),sB=rev('base','season'),sC=rev('current','season');
+const last=D.market[D.market.length-1];
+
+const K=[[pct(jC/jB-1,1),'journeys vs 2019 ('+Math.round(jC).toLocaleString('en-GB')+'m)','up'],[pct(rC/rB-1,0),'real revenue vs 2019 ('+bn(rC)+')','dn'],[pct(sC/sB-1,0),'season ticket revenue','dn'],[pct((rC-sC)/(rB-sB)-1,0),'ordinary ticket revenue','up'],[pct(last.ry,1),'real revenue, Apr–Jun 2026 vs a year earlier','dn']];
+document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi"><b class="${k[2]}">${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+document.getElementById('rb').textContent=gbp(rpjB);document.getElementById('rc').textContent=gbp(rpjC);
+document.getElementById('mx').textContent=(mixE>0?'+':'')+gbp(mixE);document.getElementById('rt').textContent=gbp(rateE);
+
+const qlab=q=>{const [y,m]=q.split('-');return ['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][(+m-1)/3]+' '+y};
+const idxBox=document.getElementById('idx'),idx=idxBox.querySelector('svg'),tip=idxBox.querySelector('.tip');
+const drawIdx=()=>{const W=idx.clientWidth,H=idx.clientHeight,m={l:40,r:W<520?14:96,t:14,b:28},w=W-m.l-m.r,h=H-m.t-m.b,n=D.market.length;
+ const x=i=>m.l+i*w/(n-1),y=v=>m.t+h-(v/1.2)*h;
+ const line=k=>D.market.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(d[k]).toFixed(1)).join('');
+ let s='';[0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===1?'#10201c':'#dbe3df'}" stroke-dasharray="${v===1?'4 3':''}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v*100}</text>`});
+ D.market.forEach((d,i)=>{if(d.q.endsWith('-01-01')&&(W>=520||(+d.q.slice(0,4))%2===1))s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${d.q.slice(0,4)}</text>`});
+ s+=`<path d="${line('jx')}" fill="none" stroke="#00795f" stroke-width="3"/><path d="${line('rx')}" fill="none" stroke="#ff6f59" stroke-width="3"/>`;
+ const L=D.market[n-1];
+ if(W>=520){s+=`<text x="${x(n-1)+8}" y="${y(L.jx)+4}" style="fill:#00795f;font-weight:600">Journeys ${Math.round(L.jx*100)}</text><text x="${x(n-1)+8}" y="${y(L.rx)+4}" style="fill:#c8412d;font-weight:600">Revenue ${Math.round(L.rx*100)}</text>`}
+ else{s+=`<text x="${m.l+6}" y="${m.t+12}" style="fill:#00795f;font-weight:600">Journeys</text><text x="${m.l+80}" y="${m.t+12}" style="fill:#c8412d;font-weight:600">Real revenue</text>`}
+ s+=`<rect x="${m.l}" y="${m.t}" width="${w}" height="${h}" fill="transparent" id="hit"/>`;
+ idx.innerHTML=s;
+ idx.querySelector('#hit').onpointermove=e=>{const r=idx.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/(w/(n-1))))),d=D.market[i];
+  tip.textContent=`${qlab(d.q)}: journeys ${Math.round(d.jx*100)}, revenue ${Math.round(d.rx*100)}`;tip.style.opacity=1;
+  tip.style.left=Math.min(W-tip.offsetWidth,Math.max(0,x(i)-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,y(Math.max(d.jx,d.rx))-38)+'px'};
+ idx.querySelector('#hit').onpointerleave=()=>tip.style.opacity=0};
+const roIdx=new ResizeObserver(drawIdx);roIdx.observe(idx);
+
+const br=document.querySelector('#bridge svg');
+const drawBr=()=>{const W=br.clientWidth,H=br.clientHeight,m={l:8,r:8,t:28,b:40},h=H-m.t-m.b,cols=[['2019',0,rpjB],['Mix',rpjB,rpjB+mixE],['Rate',rpjB+mixE,rpjC],['Now',0,rpjC]];
+ const cw=(W-m.l-m.r)/4,max=rpjB+mixE,y=v=>m.t+h-(v/max)*h;let s='';
+ cols.forEach((c,i)=>{const a=Math.min(c[1],c[2]),b=Math.max(c[1],c[2]),fill=i===1?'#00795f':i===2?'#ff6f59':'#00463c',x0=m.l+i*cw+cw*.18,bw=cw*.64;
+  s+=`<rect x="${x0}" y="${y(b)}" width="${bw}" height="${Math.max(1,y(a)-y(b))}" fill="${fill}" rx="2"/>`;
+  const v=i===0||i===3?gbp(c[2]):(c[2]-c[1]>0?'+':'')+gbp(c[2]-c[1]);
+  s+=`<text x="${x0+bw/2}" y="${y(b)-8}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${v}</text><text x="${x0+bw/2}" y="${H-14}" text-anchor="middle">${c[0]==='2019'?'2019':c[0]==='Now'?'Latest 4 qtrs':c[0]+' effect'}</text>`;
+  if(i<3)s+=`<line x1="${x0+bw}" x2="${x0+cw}" y1="${y(c[2])}" y2="${y(c[2])}" stroke="var(--mute)" stroke-dasharray="3 3"/>`});
+ br.innerHTML=s};
+const roBr=new ResizeObserver(drawBr);roBr.observe(br);
+
+const order=['advance','anytime_or_peak','off_peak','season'];
+document.querySelector('#btab tbody').innerHTML=order.map(t=>{const r=B.find(x=>x.ticket_type===t);return `<tr><td>${NAMES[t]}</td><td>${(r.share_base*100).toFixed(0)}%</td><td>${(r.share_current*100).toFixed(0)}%</td><td>${gbp(r.rpj_base)}</td><td>${gbp(r.rpj_current)}</td></tr>`}).join('');
+
+const maxRev=Math.max(...M.map(x=>x.rev));
+document.getElementById('mixrows').innerHTML=order.map(t=>{const b=rev('base',t),c=rev('current',t),ch=c/b-1;
+ return `<div class="mrow"><span class="lab">${NAMES[t]}</span><div class="trk"><span class="bar b" style="width:${b/maxRev*100}%"></span><span class="bar c" style="width:${c/maxRev*100}%"></span></div><span class="val">${bn(c)} <span class="${ch<0?'neg':'pos'}">${pct(ch)}</span></span></div>`}).join('');
+
+const PN=s=>s.split('_').map(w=>({tfw:'TfW',c2c:'c2c',crosscountry:'CrossCountry',scotrail:'ScotRail'}[w]||w[0].toUpperCase()+w.slice(1))).join(' ').replace(' And ',' and ');
+const ops=D.ops.filter(o=>o.operator!=='elizabeth_line'),lim=Math.max(...ops.map(o=>Math.abs(o.change_vs_2019)));
+document.getElementById('oprows').innerHTML=ops.map(o=>{const v=o.change_vs_2019,w=Math.abs(v)/lim*50;
+ return `<div class="orow"><span>${esc(PN(o.operator))}</span><div class="dv"><i style="${v>=0?'left:50%':'right:50%'};width:${w}%;background:${v>=0?'var(--green)':'var(--coral)'}"></i></div><span class="pct ${v<0?'neg':'pos'}">${pct(v)}</span></div>`}).join('');
+}
+</script>
+</body>
+</html>

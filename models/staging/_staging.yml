@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_orr__journeys_by_ticket_type
+    description: "Passenger journeys by quarter and ticket type (millions), from April 2010."
+    columns:
+      - name: quarter_start
+        tests: [not_null]
+      - name: ticket_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [advance, anytime_or_peak, off_peak, season, other, open_access]
+    tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [quarter_start, ticket_type]
+
+  - name: stg_orr__revenue_by_ticket_type
+    description: "Passenger revenue by quarter and ticket type (GBP millions, April to June 2026 prices), from April 2010."
+    columns:
+      - name: quarter_start
+        tests: [not_null]
+      - name: ticket_type
+        tests: [not_null]
+    tests:
+      - unique_combination_of_columns:
+          arguments:
+            columns: [quarter_start, ticket_type]
+
+  - name: stg_orr__journeys_by_operator
+    description: "Passenger journeys by quarter and train operator (millions), from April 2011."
+    columns:
+      - name: operator
+        tests: [not_null]
+      - name: journeys_m
+        tests: [not_null]
