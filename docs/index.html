@@ -141,7 +141,7 @@ code{font-size:13px;overflow-wrap:anywhere}
     <h2 class="sec">How the numbers are built, and what to watch</h2>
     <p>The data model is a dbt project on DuckDB. A Python script reads ORR's published spreadsheets into seed files; staging models unpivot them into one row per quarter and ticket type; mart models define each metric once. AI coding assistants helped write and review the code; every figure was checked against ORR's tables. 20 dbt tests check keys, accepted values, that ticket shares add to 100% and that the bridge reconciles.</p>
     <div class="flow"><span class="node"><b>Source</b>ORR Excel tables</span><span class="arr">→</span><span class="node"><b>Python</b>extract_orr.py</span><span class="arr">→</span><span class="node"><b>dbt staging</b>3 models</span><span class="arr">→</span><span class="node"><b>dbt marts</b>4 models, 20 tests</span><span class="arr">→</span><span class="node"><b>This page</b></span></div>
-    <p class="note">Code: <span id="repo">GitHub link to follow</span></p>
+    <p class="note">Code: <a href="https://github.com/CynthiaAgu/rail-ticket-mix">github.com/CynthiaAgu/rail-ticket-mix</a></p>
   </div>
   <div>
     <p><b>Split tickets inflate journey counts.</b> ORR counts each ticket as a journey, so a trip on two split tickets counts twice. ORR says around 5% of journeys in April 2023 to March 2024 used split tickets, and that recovery since the pandemic may be overstated. Revenue is not affected, so the revenue findings stand; journey-based figures are an upper bound.</p>
